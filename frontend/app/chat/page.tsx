@@ -9,7 +9,7 @@ import { AppShell } from "@/components/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Input, Textarea } from "@/components/ui/input";
 import { api } from "@/services/api";
 import type { ChatMessage, Citation } from "@/types";
 
@@ -25,7 +25,7 @@ function ChatWorkspace() {
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [chatError, setChatError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const startNewConversation = () => {
     setSelectedConvId(null);
@@ -91,6 +91,9 @@ function ChatWorkspace() {
     if (!input.trim() || !selectedKbId || sendMut.isPending) return;
     const q = input.trim();
     setInput("");
+    if (inputRef.current) {
+      inputRef.current.style.height = "auto";
+    }
     setPendingQuery(q);
     sendMut.mutate(q);
   };
@@ -268,15 +271,31 @@ function ChatWorkspace() {
           )}
         </div>
 
-        <form onSubmit={handleSend} className="flex gap-2 border-t border-border p-3 bg-white">
-          <Input
+        <form onSubmit={handleSend} className="flex items-end gap-2 border-t border-border p-3 bg-white">
+          <Textarea
             ref={inputRef}
+            rows={1}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={selectedKbId ? "Ask a question about your documents..." : "Create a knowledge base first"}
+            onChange={(e) => {
+              setInput(e.target.value);
+              e.target.style.height = "auto";
+              e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSend(e);
+              }
+            }}
+            placeholder={
+              selectedKbId
+                ? "Ask a question about your documents... (Enter to send, Shift+Enter for new line)"
+                : "Create a knowledge base first"
+            }
             disabled={!selectedKbId || sendMut.isPending}
+            className="min-h-[40px] max-h-[160px] resize-none py-2 leading-relaxed"
           />
-          <Button type="submit" disabled={!selectedKbId || !input.trim() || sendMut.isPending}>
+          <Button type="submit" className="h-10 shrink-0" disabled={!selectedKbId || !input.trim() || sendMut.isPending}>
             <Send className="h-4 w-4" />
           </Button>
         </form>
