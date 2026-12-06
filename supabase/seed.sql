@@ -1,0 +1,11 @@
+-- Optional seed data for local testing (run after creating a test user in Supabase Auth)
+-- Replace '00000000-0000-0000-0000-000000000000' with an actual user UUID from auth.users if seeding manually.
+
+-- Example:
+-- INSERT INTO public.knowledge_bases (id, user_id, name, description)
+-- VALUES (
+--     '11111111-1111-1111-1111-111111111111',
+--     '00000000-0000-0000-0000-000000000000',
+--     'Enterprise Architecture Docs',
+--     'Sample knowledge base for testing hybrid search and LangGraph RAG.'
+-- );
